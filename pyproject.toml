@@ -1,0 +1,26 @@
+[project]
+name = "cutout"
+version = "1.0.0"
+description = "Cuts objects out of pictures painted on a white ground, on your own computer, with BiRefNet"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = ["rembg[cpu]==2.0.87", "numpy", "pillow"]
+
+[project.scripts]
+cutout = "cutout:main"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+py-modules = ["cutout"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]

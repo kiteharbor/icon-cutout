@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: Lint, tests and the examples
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install
+        run: python -m pip install -r requirements.txt ruff==0.17.7
+
+      - name: Lint
+        run: |
+          ruff check .
+          ruff format --check .
+
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+
+      # The small model (5 MB) is enough to see the whole run work; the default one is 970 MB.
+      - name: The examples
+        run: |
+          python examples/make_samples.py
+          python cutout.py examples/pictures -o out --model u2netp --sheet out/sheet.png
+          python examples/compare.py out out/compare.png
+          ls -l out
+          test -s out/ball.webp && test -s out/book.webp && test -s out/snowman.webp
